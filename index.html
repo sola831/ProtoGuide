@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<title>ProtoGuide : logigrammes pour le prototypage industriel</title>
+<style>
+:root{--bg:#F4F6FA;--fg:#14213D;--card:#FFFFFF;--muted:#4A5A7C;--accent:#F28C28;--on-accent:#14213D;--teal:#1F7A70;--on-teal:#FFFFFF;--warn:#B84E08;--line:#D0DAEE;--ok:#1F7A70;--bad:#B3261E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1830;--fg:#EEF2F8;--card:#1A2749;--muted:#A9B7D6;--accent:#F5A04A;--on-accent:#0F1830;--teal:#2A9D8F;--on-teal:#0F1830;--warn:#F5A04A;--line:#2C4175;--ok:#4FC9B8;--bad:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 48px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:2px 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;min-height:44px}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+input,select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lib{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.lib button{text-align:left}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--line);margin-bottom:4px}
+.flow{display:flex;flex-direction:column;align-items:center}
+.n{width:min(100%,360px);text-align:center;padding:12px 16px;border:2px solid var(--line);background:var(--card)}
+.n.term{border-radius:999px;background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:600}
+.n.dec{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;clip-path:polygon(7% 50%,50% 0,93% 50%,50% 100%);padding:30px 56px;min-height:92px;display:flex;align-items:center;justify-content:center}
+.n.ref{border-style:dashed;border-radius:999px}.n.doc{border-radius:6px 6px 22px 22px}
+.n.cur{outline:4px solid var(--warn);outline-offset:3px}.n.dec.cur{outline:none;filter:drop-shadow(0 0 6px var(--warn))}
+.n.done{opacity:.5}
+.arr{color:var(--muted);font-size:1.2rem;line-height:1;padding:3px 0}
+.jumps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:2px;max-width:360px}
+.chip{font-size:.78rem;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.step h3{margin:.2rem 0 .6rem;font-size:1.25rem}
+.box{white-space:pre-wrap;background:var(--bg);border-left:4px solid var(--teal);border-radius:8px;padding:10px 12px;margin-top:10px}
+.muted{color:var(--muted);font-size:.9rem}.ok{color:var(--ok)}.bad{color:var(--bad)}.warnc{color:var(--warn)}
+ul.chk{list-style:none;padding:0;margin:8px 0}ul.chk li{padding:2px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.brow{display:grid;grid-template-columns:28px 1fr;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.brow .f{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+.brow .f .full{grid-column:1/-1}
+.foot{font-size:.82rem;color:var(--muted);margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🧭 ProtoGuide</h1>
+<p class="sub">Logigrammes d’aide à la décision pour le centre de prototypage. Marche sans compte, sans internet et sans IA.</p>
+<div class="tabs" role="tablist"><button class="tab" id="tabG" role="tab" aria-selected="true">Guide</button><button class="tab" id="tabB" role="tab" aria-selected="false">Créer un logigramme</button></div>
+
+<section id="viewG">
+ <div class="card">
+  <h2>1. Décrivez votre situation</h2>
+  <input id="q" type="search" placeholder="Décrivez votre situation avec vos mots…" autocomplete="off">
+  <div class="row"><button class="pri" id="btnFind">Trouver le bon logigramme</button></div>
+  <div id="found" class="lib" style="margin-top:12px"></div>
+  <p class="muted" id="foundMsg"></p>
+ </div>
+ <div class="grid" id="run" hidden>
+  <div class="card"><h2 id="pTitle"></h2><p class="muted" id="pSrc"></p><div class="flow" id="flow"></div></div>
+  <div><div class="card step" id="step"></div><div class="card" id="trace" hidden></div></div>
+ </div>
+</section>
+
+<section id="viewB" hidden>
+ <div class="card">
+  <h2>Créez votre logigramme</h2>
+  <p class="muted">Ajoutez les étapes dans l’ordre. Une action passe à l’étape suivante (ou à l’étape n° indiquée). Un losange demande l’étape pour OUI et pour NON.</p>
+  <input id="uTitle" placeholder="Titre du logigramme" value="Mon logigramme">
+  <div id="rows"></div>
+  <div class="row"><button id="addRow">+ Ajouter une étape</button><button class="pri" id="check">Vérifier et afficher</button></div>
+ </div>
+ <div class="grid" id="bOut" hidden>
+  <div class="card"><h2 id="bTitle"></h2><div class="flow" id="bFlow"></div></div>
+  <div class="card"><h2>Contrôle des règles de construction</h2><ul class="chk" id="checks"></ul><div class="row"><button class="pri" id="useIt">Lancer en mode guide</button></div></div>
+ </div>
+</section>
+
+<p class="foot">Prototype pédagogique, sans IA : les procédures sont écrites à l’avance. Elles ne remplacent ni le règlement de l’atelier, ni le manuel de la machine, ni le responsable sécurité. En cas de doute, choisir la branche prudente et demander à un humain. Consignation d’après l’INRS (ED 6109). Les procédures sont des procédures types, à faire valider par l’enseignant.</p>
+</main>
+<script>
+"use strict";
+const LIB=[{"id":"consignation","cat":"Sécurité","title":"Consignation d’une machine","desc":"Intervenir sur une machine (changer un outil, dépanner, nettoyer) en sécurité.","source":"INRS, brochure ED 6109","mand":true,"nodes":[{"id":"n1","type":"term","text":"Machine à l’arrêt, intervention prévue","why":"Point de départ : l’arrêt normal ne suffit pas, l’énergie est encore présente."},{"id":"n2","type":"proc","text":"Séparer la machine de toutes ses sources d’énergie","why":"Une machine peut avoir plusieurs énergies (électrique, pneumatique, hydraulique). En oublier une suffit pour causer un accident."},{"id":"n3","type":"proc","text":"Condamner la séparation (cadenas et étiquette)","why":"Le cadenas empêche quelqu’un de remettre l’énergie sans le savoir. La clé reste avec la personne qui intervient."},{"id":"n4","type":"proc","text":"Dissiper les énergies résiduelles (pression, inertie, charge suspendue)","why":"Même coupée, une machine peut garder de l’énergie : pression, ressort, pièce lourde, broche encore en rotation."},{"id":"n5","type":"proc","text":"Vérifier l’absence d’énergie","why":"On ne suppose jamais l’absence d’énergie, on la vérifie. Un dispositif de coupure peut être défaillant."},{"id":"n6","type":"dec","text":"Absence d’énergie confirmée ?","why":"C’est le point de contrôle de la procédure : sans confirmation, on n’intervient pas.","safe":"NON"},{"id":"n7","type":"proc","text":"Intervenir","why":"Toutes les énergies sont séparées, condamnées, dissipées et vérifiées : la personne peut travailler."},{"id":"n8","type":"proc","text":"Déconsigner : retirer les cadenas, remettre les protections, vérifier que personne n’est exposé","why":"Avant le redémarrage, on s’assure qu’aucun outil ni personne ne reste dans la zone."},{"id":"n9","type":"term","text":"Remise en service","why":"Fin de la procédure."}],"edges":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7","label":"OUI"},{"from":"n6","to":"n2","label":"NON"},{"from":"n7","to":"n8"},{"from":"n8","to":"n9"}]},{"id":"nonconf","cat":"Qualité","title":"Traitement d’une pièce non conforme","desc":"Une pièce est hors tolérance ou défectueuse : isoler, décider, corriger, clôturer.","source":"Démarche qualité usuelle (Ishikawa, action corrective)","mand":false,"nodes":[{"id":"q1","type":"term","text":"Pièce non conforme détectée","why":"Point de départ du traitement."},{"id":"q2","type":"proc","text":"Isoler et identifier la pièce","why":"Évite qu’elle soit utilisée ou mélangée aux pièces conformes."},{"id":"q3","type":"proc","text":"Mesurer l’écart par rapport aux tolérances du plan","why":"Quantifier l’écart permet de choisir entre retouche et refabrication."},{"id":"q4","type":"dec","text":"Le défaut est-il rattrapable par une retouche ?","why":"Une retouche n’est possible que si elle ne dégrade ni la fonction ni la matière."},{"id":"q5","type":"proc","text":"Retoucher la pièce","why":"Correction directe de la pièce."},{"id":"q6","type":"proc","text":"Refaire la pièce","why":"Quand la retouche est impossible, on refabrique."},{"id":"q7","type":"proc","text":"Chercher la cause (matière, méthode, machine, main-d’œuvre, milieu)","why":"Sans cause identifiée, le défaut reviendra (diagramme d’Ishikawa)."},{"id":"q8","type":"proc","text":"Appliquer l’action corrective","why":"Supprimer la cause, pas seulement le symptôme."},{"id":"q9","type":"dec","text":"La pièce est-elle conforme au nouveau contrôle ?","why":"On vérifie que la correction est efficace avant de clôturer.","safe":"NON"},{"id":"q10","type":"doc","text":"Enregistrer la fiche de non-conformité","why":"La trace permet l’audit et l’amélioration continue."},{"id":"q11","type":"term","text":"Clôture","why":"Fin du traitement."}],"edges":[{"from":"q1","to":"q2"},{"from":"q2","to":"q3"},{"from":"q3","to":"q4"},{"from":"q4","to":"q5","label":"OUI"},{"from":"q4","to":"q6","label":"NON"},{"from":"q5","to":"q7"},{"from":"q6","to":"q7"},{"from":"q7","to":"q8"},{"from":"q8","to":"q9"},{"from":"q9","to":"q10","label":"OUI"},{"from":"q9","to":"q3","label":"NON"},{"from":"q10","to":"q11"}]},{"id":"cnc-vibration","cat":"Cas réel : atelier CNC","title":"CNC Haas : bruit et vibrations (plaquette carbure usée)","desc":"Bruit anormal et sol qui vibre pendant l’usinage : mettre en sécurité, diagnostiquer, remplacer la plaquette, relancer.","source":"Cas vécu en cours ; procédure type à valider avec l’enseignant et le manuel de la machine","mand":true,"nodes":[{"id":"c1","type":"term","text":"Bruit anormal et vibrations pendant l’usinage","why":"Un sol qui vibre et un bruit inhabituel signalent un effort de coupe irrégulier : plaquette usée, broutement ou pièce mal serrée."},{"id":"c2","type":"dec","text":"Danger immédiat (fumée, pièce ou outil desserré, choc violent) ?","why":"Si la situation est dangereuse, la priorité est de protéger les personnes, pas la pièce.","safe":"OUI"},{"id":"c3","type":"proc","text":"Appuyer sur l’arrêt d’urgence, éloigner les personnes, prévenir l’enseignant","why":"On supprime l’énergie et on met les personnes à distance avant tout diagnostic."},{"id":"c3b","type":"term","text":"Machine sécurisée : attendre l’avis du responsable"},{"id":"c4","type":"proc","text":"Mettre l’avance en pause (Feed Hold)","why":"On arrête le mouvement d’avance pour pouvoir diagnostiquer sans perdre la position."},{"id":"c5","type":"proc","text":"Attendre l’arrêt complet de la broche avant d’ouvrir la porte","why":"Ouvrir la porte avec une broche encore en rotation expose aux projections et aux blessures."},{"id":"c6","type":"ref","text":"Consignation avant toute intervention manuelle","why":"On ne met jamais la main dans la zone d’usinage sans avoir séparé et verrouillé les énergies."},{"id":"c7","type":"proc","text":"Inspecter la plaquette carbure : usure en dépouille, écaillage, bord rapporté","why":"Une plaquette en fin de vie augmente l’effort de coupe, la chaleur et les vibrations, et dégrade l’état de surface."},{"id":"c8","type":"dec","text":"La plaquette est-elle en fin de vie (usure importante ou écaillage) ?","why":"Critère usuel : usure en dépouille autour de 0,3 mm, à confirmer avec le fournisseur d’outils."},{"id":"c9","type":"proc","text":"Remplacer la plaquette (ou l’arête) et serrer au couple prescrit","why":"Un mauvais serrage de la plaquette provoque lui aussi des vibrations."},{"id":"c10","type":"proc","text":"Chercher une autre cause : serrage de la pièce, porte-outil, outil trop long, paramètres de coupe","why":"Si la plaquette est saine, le broutement vient souvent du montage ou des conditions de coupe."},{"id":"c11","type":"proc","text":"Relancer à vitesse réduite et écouter","why":"Un essai prudent vérifie la correction sans risque."},{"id":"c12","type":"dec","text":"Le bruit et les vibrations ont-ils disparu ?","why":"On valide l’efficacité de la correction avant de reprendre la production.","safe":"NON"},{"id":"c13","type":"proc","text":"Contrôler la première pièce (cotes et état de surface)","why":"L’usure a pu dégrader les pièces précédentes : on vérifie avant de continuer."},{"id":"c14","type":"doc","text":"Enregistrer l’incident et la durée de vie de l’outil","why":"La trace permet de planifier le remplacement avant la prochaine usure."},{"id":"c15","type":"term","text":"Reprise de la production"}],"edges":[{"from":"c1","to":"c2"},{"from":"c2","to":"c3","label":"OUI"},{"from":"c2","to":"c4","label":"NON"},{"from":"c3","to":"c3b"},{"from":"c4","to":"c5"},{"from":"c5","to":"c6"},{"from":"c6","to":"c7"},{"from":"c7","to":"c8"},{"from":"c8","to":"c9","label":"OUI"},{"from":"c8","to":"c10","label":"NON"},{"from":"c9","to":"c11"},{"from":"c10","to":"c11"},{"from":"c11","to":"c12"},{"from":"c12","to":"c13","label":"OUI"},{"from":"c12","to":"c7","label":"NON"},{"from":"c13","to":"c14"},{"from":"c14","to":"c15"}]},{"id":"tool-wear","cat":"Qualité","title":"Suivi d’usure d’un outil de coupe (prévention)","desc":"Remplacer l’outil au bon moment, avant le bruit, la vibration ou la casse.","source":"Pratique d’atelier usuelle","mand":false,"nodes":[{"id":"t1","type":"term","text":"Outil en service"},{"id":"t2","type":"proc","text":"Relever le temps d’usinage cumulé de l’outil"},{"id":"t3","type":"dec","text":"La durée de vie prévue est-elle atteinte ?"},{"id":"t4","type":"proc","text":"Remplacer l’outil avant la rupture"},{"id":"t5","type":"doc","text":"Enregistrer le changement d’outil"},{"id":"t6","type":"term","text":"Outil remplacé"},{"id":"t7","type":"dec","text":"Bruit, vibration ou état de surface dégradé ?","why":"Ces signes annoncent une usure prématurée.","safe":"OUI"},{"id":"t8","type":"ref","text":"Procédure : bruit et vibrations sur CNC"},{"id":"t9","type":"proc","text":"Continuer l’usinage en surveillant"}],"edges":[{"from":"t1","to":"t2"},{"from":"t2","to":"t3"},{"from":"t3","to":"t4","label":"OUI"},{"from":"t3","to":"t7","label":"NON"},{"from":"t4","to":"t5"},{"from":"t5","to":"t6"},{"from":"t7","to":"t8","label":"OUI"},{"from":"t7","to":"t9","label":"NON"},{"from":"t9","to":"t2"}]},{"id":"cnc-setup","cat":"Fabrication CNC","title":"Mise en route d’un usinage CNC","desc":"De la FAO à la première pièce : simulation, montage, origine, essai à vide.","source":"Pratique d’atelier usuelle","mand":true,"nodes":[{"id":"s1","type":"term","text":"Programme FAO prêt"},{"id":"s2","type":"proc","text":"Simuler le parcours d’outil"},{"id":"s3","type":"dec","text":"La simulation montre-t-elle une collision ?","why":"En cas de doute, on suppose une collision.","safe":"OUI"},{"id":"s4","type":"proc","text":"Corriger le programme"},{"id":"s5","type":"proc","text":"Monter et serrer la pièce"},{"id":"s6","type":"proc","text":"Régler l’origine pièce et mesurer les outils"},{"id":"s7","type":"proc","text":"Faire un essai à vide, avance réduite"},{"id":"s8","type":"dec","text":"L’essai à vide est-il correct ?","safe":"NON"},{"id":"s9","type":"proc","text":"Lancer l’usinage en surveillant bruit et vibrations"},{"id":"s10","type":"term","text":"Première pièce usinée"}],"edges":[{"from":"s1","to":"s2"},{"from":"s2","to":"s3"},{"from":"s3","to":"s4","label":"OUI"},{"from":"s3","to":"s5","label":"NON"},{"from":"s4","to":"s2"},{"from":"s5","to":"s6"},{"from":"s6","to":"s7"},{"from":"s7","to":"s8"},{"from":"s8","to":"s9","label":"OUI"},{"from":"s8","to":"s6","label":"NON"},{"from":"s9","to":"s10"}]},{"id":"proto-cao","cat":"Conception","title":"Du fichier CAO au prototype validé","desc":"Cycle complet : revue de conception, préparation, fabrication, contrôles, essais.","source":"Démarche de conception usuelle","mand":false,"nodes":[{"id":"r1","type":"term","text":"Besoin de prototype"},{"id":"r2","type":"proc","text":"Concevoir la pièce en CAO (cotes et tolérances)"},{"id":"r3","type":"dec","text":"La revue de conception est-elle conforme ?"},{"id":"r4","type":"proc","text":"Choisir le procédé de fabrication"},{"id":"r5","type":"proc","text":"Préparer le poste (EPI, protecteurs, réglage)"},{"id":"r6","type":"proc","text":"Fabriquer la pièce"},{"id":"r7","type":"proc","text":"Contrôler la première pièce"},{"id":"r8","type":"dec","text":"Les cotes sont-elles conformes ?"},{"id":"r9","type":"dec","text":"La fonction est-elle validée aux essais ?"},{"id":"r10","type":"term","text":"Prototype validé"}],"edges":[{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4","label":"OUI"},{"from":"r3","to":"r2","label":"NON"},{"from":"r4","to":"r5"},{"from":"r5","to":"r6"},{"from":"r6","to":"r7"},{"from":"r7","to":"r8"},{"from":"r8","to":"r9","label":"OUI"},{"from":"r8","to":"r6","label":"NON"},{"from":"r9","to":"r10","label":"OUI"},{"from":"r9","to":"r2","label":"NON"}]},{"id":"procede","cat":"Conception","title":"Choisir le procédé de fabrication","desc":"Impression 3D, usinage CNC ou découpe : règle générale simplifiée.","source":"Règle générale simplifiée, à adapter","mand":false,"nodes":[{"id":"p1","type":"term","text":"Prototype à fabriquer"},{"id":"p2","type":"dec","text":"La géométrie est-elle complexe (creux, surplombs) ?"},{"id":"p3","type":"proc","text":"Choisir l’impression 3D"},{"id":"p4","type":"dec","text":"La matière est-elle métallique ou les tolérances serrées ?"},{"id":"p5","type":"proc","text":"Choisir l’usinage CNC"},{"id":"p6","type":"proc","text":"Choisir la découpe laser ou le fraisage léger"},{"id":"p7","type":"proc","text":"Valider le choix en revue de conception"},{"id":"p8","type":"term","text":"Procédé choisi"}],"edges":[{"from":"p1","to":"p2"},{"from":"p2","to":"p3","label":"OUI"},{"from":"p2","to":"p4","label":"NON"},{"from":"p3","to":"p7"},{"from":"p4","to":"p5","label":"OUI"},{"from":"p4","to":"p6","label":"NON"},{"from":"p5","to":"p7"},{"from":"p6","to":"p7"},{"from":"p7","to":"p8"}]},{"id":"print3d","cat":"Fabrication 3D","title":"Impression 3D défectueuse","desc":"Décollement, fils, sous-extrusion : diagnostiquer et relancer.","source":"Pratique d’atelier usuelle","mand":false,"nodes":[{"id":"i1","type":"term","text":"Impression défectueuse"},{"id":"i2","type":"proc","text":"Arrêter l’impression et attendre le refroidissement","why":"La buse et le plateau chauds peuvent brûler."},{"id":"i3","type":"dec","text":"La première couche adhère-t-elle mal ?"},{"id":"i4","type":"proc","text":"Nettoyer et niveler le plateau, régler la hauteur de buse"},{"id":"i5","type":"dec","text":"Y a-t-il des fils ou une sous-extrusion ?"},{"id":"i6","type":"proc","text":"Contrôler le filament (humidité) et déboucher la buse"},{"id":"i7","type":"proc","text":"Revoir les paramètres : température, vitesse, supports"},{"id":"i8","type":"proc","text":"Relancer l’impression"},{"id":"i9","type":"dec","text":"La pièce est-elle conforme ?"},{"id":"i10","type":"term","text":"Pièce validée"}],"edges":[{"from":"i1","to":"i2"},{"from":"i2","to":"i3"},{"from":"i3","to":"i4","label":"OUI"},{"from":"i3","to":"i5","label":"NON"},{"from":"i4","to":"i8"},{"from":"i5","to":"i6","label":"OUI"},{"from":"i5","to":"i7","label":"NON"},{"from":"i6","to":"i8"},{"from":"i7","to":"i8"},{"from":"i8","to":"i9"},{"from":"i9","to":"i10","label":"OUI"},{"from":"i9","to":"i3","label":"NON"}]},{"id":"accident","cat":"Sécurité","title":"Personne blessée à l’atelier","desc":"Conduite à tenir : sécuriser, alerter, secourir, déclarer.","source":"Conduite à tenir usuelle ; suivre le règlement de l’établissement","mand":true,"nodes":[{"id":"a1","type":"term","text":"Personne blessée à l’atelier"},{"id":"a2","type":"proc","text":"Arrêter les machines et sécuriser la zone"},{"id":"a3","type":"dec","text":"Blessure grave ou personne inconsciente ?","why":"En cas de doute, on considère la blessure comme grave.","safe":"OUI"},{"id":"a4","type":"proc","text":"Appeler les secours et un responsable immédiatement"},{"id":"a5","type":"proc","text":"Ne pas déplacer la personne sauf danger"},{"id":"a6","type":"proc","text":"Faire donner les premiers soins par un secouriste"},{"id":"a7","type":"proc","text":"Prévenir le responsable"},{"id":"a8","type":"doc","text":"Remplir la déclaration d’accident"},{"id":"a9","type":"term","text":"Situation prise en charge"}],"edges":[{"from":"a1","to":"a2"},{"from":"a2","to":"a3"},{"from":"a3","to":"a4","label":"OUI"},{"from":"a3","to":"a6","label":"NON"},{"from":"a4","to":"a5"},{"from":"a5","to":"a8"},{"from":"a6","to":"a7"},{"from":"a7","to":"a8"},{"from":"a8","to":"a9"}]},{"id":"ergo","cat":"Ergonomie","title":"Évaluer et améliorer un poste de travail","desc":"Décomposer la tâche, repérer les gestes pénibles, réorganiser.","source":"Démarche ergonomique usuelle","mand":false,"nodes":[{"id":"e1","type":"term","text":"Poste de travail à évaluer"},{"id":"e2","type":"proc","text":"Décomposer la tâche en gestes"},{"id":"e3","type":"dec","text":"Y a-t-il une posture contrainte ou un effort répété ?"},{"id":"e4","type":"proc","text":"Réorganiser : hauteur, accès, aide à la manutention"},{"id":"e5","type":"proc","text":"Vérifier les déplacements inutiles et l’éclairage"},{"id":"e6","type":"dec","text":"Le poste est-il confortable pour l’opérateur ?"},{"id":"e7","type":"term","text":"Poste validé"}],"edges":[{"from":"e1","to":"e2"},{"from":"e2","to":"e3"},{"from":"e3","to":"e4","label":"OUI"},{"from":"e3","to":"e5","label":"NON"},{"from":"e4","to":"e5"},{"from":"e5","to":"e6"},{"from":"e6","to":"e7","label":"OUI"},{"from":"e6","to":"e2","label":"NON"}]}];
+const SYN={
+"consignation":"fraiseuse tour perceuse consigner consignation cadenas energie electrique pneumatique hydraulique changer outil depanner nettoyer regler intervention machine arret verrouiller",
+"nonconf":"non conforme defaut rebut tolerance mesure piece hors cote retouche refaire qualite controle ecart",
+"cnc-vibration":"vibration vibre vibrations bruit bruyant broutement chatter haas cnc fraiseuse usinage plaquette carbure usee usure fin de vie outil sol tremble danger broche",
+"tool-wear":"usure outil duree de vie remplacer changement plaquette prevention suivi",
+"cnc-setup":"cnc fao programme simulation collision montage origine essai a vide mise en route premiere piece haas",
+"proto-cao":"cao conception prototype revue de conception fabrication controle validation essais",
+"procede":"procede choisir fabrication impression 3d usinage decoupe laser matiere tolerance",
+"print3d":"impression 3d imprimante filament buse plateau fils decollement sous extrusion defaut",
+"accident":"accident blessure blesse coupe coupure brulure secours premiers soins urgence atelier",
+"ergo":"ergonomie poste de travail posture geste fatigue dos manutention eclairage tms"};
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const byId=(p,id)=>p.nodes.find(n=>n.id===id);
+const outs=(p,id)=>p.edges.filter(e=>e.from===id);
+const idx=(p,id)=>p.nodes.findIndex(n=>n.id===id);
+const short=t=>t.length>34?t.slice(0,32)+"…":t;
+let P=null,cur=null,trace=[],finished=false,USER=null;
+
+// ---------- Recherche locale (sans IA) ----------
+const W=s=>new Set(norm(s).split(/[^a-z0-9]+/).filter(Boolean));
+const INDEX=LIB.map(p=>({p,syn:W(SYN[p.id]||""),words:W([p.title,p.desc,p.nodes.map(n=>n.text).join(" "),SYN[p.id]||""].join(" ")),tw:W(p.title)}));
+function search(q){
+  const toks=[...W(q)].filter(w=>w.length>=3);
+  if(!toks.length)return[];
+  return INDEX.map(o=>{let s=0;
+    toks.forEach(w=>{
+      if(o.syn.has(w))s+=5;
+      else if(o.words.has(w))s+=2;
+      else if(w.length>=5&&[...o.words].some(x=>x.length>=5&&(x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5)))))s+=1;
+      if(o.tw.has(w))s+=2});
+    return{p:o.p,s}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s||(b.p.cat==='Sécurité')-(a.p.cat==='Sécurité')).slice(0,4);
+}
+function libButton(p){const b=el("button");b.appendChild(el("span","tag",p.cat));const t=el("div",null,p.title);t.style.fontWeight="600";b.appendChild(t);b.appendChild(el("div","muted",p.desc));b.onclick=()=>start(p);return b}
+function find(){const r=search($("q").value);const box=$("found");box.textContent="";
+  if(!$("q").value.trim()){$("foundMsg").textContent="Décrivez d’abord votre situation.";return}
+  if(!r.length){$("foundMsg").textContent="Aucune correspondance. Reformulez avec d’autres mots (machine, outil, pièce, problème constaté) ou créez votre propre logigramme.";return}
+  $("foundMsg").textContent=r.length>1?"Résultats classés par pertinence :":"Meilleur résultat :";
+  r.forEach(x=>box.appendChild(libButton(x.p)))}
+$("btnFind").onclick=find;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
+
+// ---------- Onglets ----------
+function tab(g){$("viewG").hidden=!g;$("viewB").hidden=g;$("tabG").setAttribute("aria-selected",g);$("tabB").setAttribute("aria-selected",!g)}
+$("tabG").onclick=()=>tab(true);$("tabB").onclick=()=>tab(false);
+
+// ---------- Dessin du logigramme ----------
+function renderFlow(p,box,live){box.textContent="";const visited=new Set(trace.map(t=>t.node));
+  p.nodes.forEach((n,i)=>{const d=el("div","n "+n.type,(n.type==="doc"?"📄 ":n.type==="ref"?"↗ ":"")+n.text);
+    if(live){if(n.id===cur&&!finished)d.classList.add("cur");else if(visited.has(n.id))d.classList.add("done")}
+    box.appendChild(d);const o=outs(p,n.id);
+    if(o.length){const j=el("div","jumps");
+      o.forEach(e=>{const next=idx(p,e.to)===i+1;if(e.label||!next){const t=byId(p,e.to);j.appendChild(el("span","chip",(e.label?e.label+" : ":"")+(next?"étape suivante":"→ "+(t?short(t.text):e.to))))}});
+      if(j.children.length)box.appendChild(j);
+      if(o.some(e=>idx(p,e.to)===i+1))box.appendChild(el("div","arr","↓"))}})}
+
+// ---------- Mode guide ----------
+function start(p){P=p;cur=p.nodes[0].id;trace=[];finished=false;$("run").hidden=false;$("trace").hidden=true;
+  $("pTitle").textContent=p.title;$("pSrc").textContent=p.source?"Source : "+p.source:"Logigramme créé par vous, à faire valider par un responsable.";
+  tab(true);renderStep();$("run").scrollIntoView({behavior:"smooth",block:"start"})}
+function renderStep(){const s=$("step");s.textContent="";const n=byId(P,cur);
+  if(finished){s.appendChild(el("h3",null,"✅ Procédure terminée"));s.appendChild(el("p","muted","Vos réponses sont dans la fiche de décision ci-dessous."));
+    const b=el("button","pri","Recommencer");b.onclick=()=>start(P);s.appendChild(b);renderTrace();renderFlow(P,$("flow"),true);return}
+  s.appendChild(el("span","tag","Étape "+(trace.length+1)));s.appendChild(el("h3",null,n.text));
+  const row=el("div","row");const o=outs(P,cur);
+  if(n.type==="dec"){["OUI","NON"].forEach(l=>{const e=o.find(x=>x.label===l);const b=el("button",l==="OUI"?"pri":null,l);b.onclick=()=>go(e?e.to:null,l);row.appendChild(b)});
+    if(n.safe)s.appendChild(el("p","muted","En cas de doute : répondre "+n.safe+" (branche prudente)."))}
+  else if(!o.length){const b=el("button","pri","Terminer");b.onclick=()=>go(null,"Fin");row.appendChild(b)}
+  else o.forEach(e=>{const b=el("button","pri",o.length>1?(e.label||"Continuer"):(P.mand?"Étape confirmée":"Étape faite"));b.onclick=()=>go(e.to,e.label||"Fait");row.appendChild(b)});
+  s.appendChild(row);
+  const why=el("div","box");why.hidden=true;
+  const w=el("button",null,"❓ Pourquoi cette étape ?");w.style.marginTop="10px";w.onclick=()=>{why.hidden=!why.hidden;why.textContent=n.why||"Pas d’explication enregistrée pour cette étape."};
+  s.appendChild(w);s.appendChild(why);renderFlow(P,$("flow"),true);renderTrace()}
+function go(to,ans){const n=byId(P,cur);trace.push({node:n.id,text:n.text,ans});
+  if(!to||!byId(P,to)||trace.length>200)finished=true;
+  else{cur=to;const nn=byId(P,cur);if(nn.type==="term"&&!outs(P,cur).length){trace.push({node:nn.id,text:nn.text,ans:"Fin"});finished=true}}
+  renderStep()}
+function ficheText(){return "Fiche de décision : "+P.title+"\n"+(P.source?"Source : "+P.source+"\n":"")+"Date : "+new Date().toLocaleString("fr-FR")+"\n\n"+trace.map((t,i)=>(i+1)+". "+t.text+" → "+t.ans).join("\n")+"\n\nDécisions prises par l’utilisateur. Prototype pédagogique."}
+function renderTrace(){const t=$("trace");if(!trace.length){t.hidden=true;return}t.hidden=false;t.textContent="";t.appendChild(el("h2",null,"Fiche de décision"));
+  const tb=el("table");const hr=el("tr");["#","Étape","Réponse"].forEach(h=>hr.appendChild(el("th",null,h)));tb.appendChild(hr);
+  trace.forEach((x,i)=>{const r=el("tr");[i+1,x.text,x.ans].forEach(v=>r.appendChild(el("td",null,String(v))));tb.appendChild(r)});t.appendChild(tb);
+  const b=el("button",null,"Partager ou copier la fiche");b.style.marginTop="10px";const ta=el("textarea");ta.hidden=true;ta.style.marginTop="8px";ta.rows=6;
+  b.onclick=async()=>{const txt=ficheText();try{if(navigator.share){await navigator.share({title:"Fiche de décision",text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(txt);b.textContent="Fiche copiée ✓";return}catch(e){}
+    ta.hidden=false;ta.value=txt;ta.select()};
+  t.appendChild(b);t.appendChild(ta)}
+
+// ---------- Créer un logigramme (sans IA) ----------
+const TYPES=[["start","Début (ellipse)"],["proc","Action (rectangle)"],["dec","Décision (losange)"],["doc","Document"],["ref","Renvoi (rond)"],["end","Fin (ellipse)"]];
+let rows=[{type:"start",text:"Début du processus"},{type:"proc",text:"Première action"},{type:"dec",text:"Le résultat est-il correct ?",yes:"4",no:"2"},{type:"end",text:"Fin du processus"}];
+function renderRows(){const box=$("rows");box.textContent="";
+  rows.forEach((r,i)=>{const d=el("div","brow");d.appendChild(el("b",null,String(i+1)));const f=el("div","f");
+    const sel=el("select");TYPES.forEach(t=>{const o=el("option",null,t[1]);o.value=t[0];if(t[0]===r.type)o.selected=true;sel.appendChild(o)});sel.onchange=()=>{r.type=sel.value;renderRows()};f.appendChild(sel);
+    const del=el("button",null,"Supprimer");del.onclick=()=>{rows.splice(i,1);rows.forEach(x=>{["yes","no","go"].forEach(k=>{const v=parseInt(x[k],10);if(!v)return;x[k]=v===i+1?"":v>i+1?String(v-1):String(v)})});renderRows()};f.appendChild(del);
+    const tx=el("input");tx.placeholder="Texte de l’étape (verbe à l’infinitif pour une action)";tx.value=r.text;tx.classList.add("full");tx.oninput=()=>{r.text=tx.value};f.appendChild(tx);
+    if(r.type==="dec"){[["yes","Si OUI, aller à l’étape n°"],["no","Si NON, aller à l’étape n°"]].forEach(k=>{const w=el("div");w.appendChild(el("div","muted",k[1]));const n=el("input");n.type="number";n.min=1;n.max=rows.length;n.value=r[k[0]]||"";n.oninput=()=>{r[k[0]]=n.value};w.appendChild(n);f.appendChild(w)})}
+    else if(r.type!=="end"){const w=el("div","full");w.appendChild(el("div","muted","Étape suivante : laisser vide pour passer à la n°"+(i+2)+", ou indiquer un numéro (retour en arrière)"));const n=el("input");n.type="number";n.min=1;n.max=rows.length;n.value=r.go||"";n.oninput=()=>{r.go=n.value};w.appendChild(n);f.appendChild(w)}
+    d.appendChild(f);box.appendChild(d)})}
+renderRows();
+$("addRow").onclick=()=>{rows.push({type:"proc",text:""});renderRows()};
+function buildProc(){const T=k=>{const n=parseInt(k,10);return n>=1&&n<=rows.length?"u"+n:null};
+  const nodes=rows.map((r,i)=>({id:"u"+(i+1),type:(r.type==="start"||r.type==="end")?"term":r.type,text:(r.text||"").trim()||"(sans texte)"}));const edges=[];
+  rows.forEach((r,i)=>{const id="u"+(i+1);if(r.type==="end")return;
+    if(r.type==="dec"){const y=T(r.yes),n=T(r.no);if(y)edges.push({from:id,to:y,label:"OUI"});if(n)edges.push({from:id,to:n,label:"NON"})}
+    else{const g=T(r.go)||(i+1<rows.length?"u"+(i+2):null);if(g)edges.push({from:id,to:g})}});
+  return{id:"user",cat:"Mon logigramme",title:$("uTitle").value.trim()||"Mon logigramme",desc:"",nodes,edges,mand:false}}
+function validate(p){const r=[];const ids=new Set(p.nodes.map(n=>n.id));
+  r.push([!p.edges.some(e=>!ids.has(e.from)||!ids.has(e.to)||e.from===e.to),"Liens valides"]);
+  const first=p.nodes[0],last=p.nodes[p.nodes.length-1];
+  r.push([!!first&&first.type==="term"&&!!last&&last.type==="term","Début et fin en ellipse (première et dernière étape)"]);
+  const db=p.nodes.filter(n=>n.type==="dec"&&outs(p,n.id).map(e=>e.label).sort().join()!=="NON,OUI");
+  r.push([!db.length,"Chaque losange a deux sorties OUI et NON"+(db.length?" (à revoir : "+db.map(n=>short(n.text)).join(" ; ")+")":"")]);
+  const seen=new Set(),st=first?[first.id]:[];while(st.length){const x=st.pop();if(seen.has(x))continue;seen.add(x);outs(p,x).forEach(e=>st.push(e.to))}
+  const orph=p.nodes.filter(n=>!seen.has(n.id)||(!outs(p,n.id).length&&n.type!=="term"));
+  r.push([!orph.length,"Aucune étape isolée"+(orph.length?" (à revoir : "+orph.map(n=>short(n.text)).join(" ; ")+")":"")]);
+  const empty=p.nodes.filter(n=>n.text==="(sans texte)");r.push([!empty.length,"Toutes les étapes ont un texte"]);
+  const multi=p.nodes.filter(n=>n.type==="proc"&&/( et | puis |, )/.test(n.text));
+  r.push([!multi.length,"Une action par symbole"+(multi.length?" (vérifier : "+multi.map(n=>short(n.text)).join(" ; ")+")":""),true]);
+  return r}
+$("check").onclick=()=>{USER=buildProc();$("bOut").hidden=false;$("bTitle").textContent=USER.title;renderFlow(USER,$("bFlow"),false);
+  const ul=$("checks");ul.textContent="";let err=false;
+  validate(USER).forEach(c=>{const li=el("li",c[0]?"ok":(c[2]?"warnc":"bad"),(c[0]?"✓ ":c[2]?"⚠ ":"✗ ")+c[1]);if(!c[0]&&!c[2])err=true;ul.appendChild(li)});
+  $("useIt").disabled=err;$("bOut").scrollIntoView({behavior:"smooth",block:"start"})};
+$("useIt").onclick=()=>{if(USER)start(USER)};
+</script>
+</body>
+</html>
