@@ -46,6 +46,14 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .brow .f{display:grid;gap:6px;grid-template-columns:1fr 1fr}
 .brow .f .full{grid-column:1/-1}
 .foot{font-size:.82rem;color:var(--muted);margin-top:18px}
+.xrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.xs{margin-bottom:6px}
+.xg{display:grid;gap:6px;grid-template-columns:1fr}
+.f3{display:grid;gap:8px;grid-template-columns:1fr}
+@media(min-width:700px){.xg{grid-template-columns:1fr 1fr 1fr}.f3{grid-template-columns:2fr 2fr 1fr}}
+#logoPrev{max-height:48px;margin-left:8px;vertical-align:middle;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px}
+#expPrev canvas{width:100%;height:auto;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lbl{font-size:.85rem;color:var(--muted);margin:2px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
   <p class="muted" id="foundMsg"></p>
  </div>
  <div class="grid" id="run" hidden>
-  <div class="card"><h2 id="pTitle"></h2><p class="muted" id="pSrc"></p><div class="flow" id="flow"></div></div>
+  <div class="card"><h2 id="pTitle"></h2><p class="muted" id="pSrc"></p><button id="btnExpG" style="margin-bottom:12px">📄 Exporter ce logigramme (PDF / image)</button><div class="flow" id="flow"></div></div>
   <div><div class="card step" id="step"></div><div class="card" id="trace" hidden></div></div>
  </div>
 </section>
@@ -79,10 +87,27 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
  </div>
  <div class="grid" id="bOut" hidden>
   <div class="card"><h2 id="bTitle"></h2><div class="flow" id="bFlow"></div></div>
-  <div class="card"><h2>Contrôle des règles de construction</h2><ul class="chk" id="checks"></ul><div class="row"><button class="pri" id="useIt">Lancer en mode guide</button></div></div>
+  <div class="card"><h2>Contrôle des règles de construction</h2><ul class="chk" id="checks"></ul><div class="row"><button class="pri" id="useIt">Lancer en mode guide</button><button id="btnExp">Préparer l’export (cartouche et tableau)</button></div></div>
  </div>
 </section>
 
+
+<div class="card" id="exp" hidden>
+ <h2>Export : cartouche, logigramme et tableau d’accompagnement</h2>
+ <p class="muted" id="expFor"></p>
+ <div class="f3">
+  <div><div class="lbl">Établissement</div><input id="eEtab" placeholder="Nom de l’établissement"></div>
+  <div><div class="lbl">Acteur (nom, fonction)</div><input id="eActeur" placeholder="Ex. : Wissal B., étudiante"></div>
+  <div><div class="lbl">Date</div><input id="eDate" type="date"></div>
+ </div>
+ <div class="row"><span class="lbl">Logo (facultatif)</span><input id="eLogo" type="file" accept="image/*" style="width:auto"><img id="logoPrev" alt="Logo" hidden><button id="logoDel" hidden>Retirer le logo</button></div>
+ <h2 style="margin-top:16px">Tableau d’accompagnement</h2>
+ <p class="muted">Pour chaque étape, indiquez le responsable, le document ou l’enregistrement associé et vos observations.</p>
+ <div id="expRows"></div>
+ <div class="row"><button id="btnPrev">Aperçu</button><button class="pri" id="btnPng">Exporter en image (PNG)</button><button class="pri" id="btnPdf">Exporter en PDF</button></div>
+ <p class="muted" id="expMsg"></p>
+ <div id="expPrev"></div>
+</div>
 <p class="foot">Prototype pédagogique, sans IA : les procédures sont écrites à l’avance. Elles ne remplacent ni le règlement de l’atelier, ni le manuel de la machine, ni le responsable sécurité. En cas de doute, choisir la branche prudente et demander à un humain. Consignation d’après l’INRS (ED 6109). Les procédures sont des procédures types, à faire valider par l’enseignant.</p>
 </main>
 <script>
@@ -95,7 +120,7 @@ const SYN={
 "tool-wear":"usure outil duree de vie remplacer changement plaquette prevention suivi",
 "cnc-setup":"cnc fao programme simulation collision montage origine essai a vide mise en route premiere piece haas",
 "proto-cao":"cao conception prototype revue de conception fabrication controle validation essais",
-"procede":"procede choisir fabrication impression 3d usinage decoupe laser matiere tolerance",
+"procede":"quelle machine metallique serrees serre piece procede choisir fabrication impression 3d usinage decoupe laser matiere tolerance",
 "print3d":"impression 3d imprimante filament buse plateau fils decollement sous extrusion defaut",
 "accident":"accident blessure blesse coupe coupure brulure secours premiers soins urgence atelier",
 "ergo":"ergonomie poste de travail posture geste fatigue dos manutention eclairage tms"};
@@ -113,6 +138,7 @@ const W=s=>new Set(norm(s).split(/[^a-z0-9]+/).filter(Boolean));
 const INDEX=LIB.map(p=>({p,syn:W(SYN[p.id]||""),words:W([p.title,p.desc,p.nodes.map(n=>n.text).join(" "),SYN[p.id]||""].join(" ")),tw:W(p.title)}));
 function search(q){
   const toks=[...W(q)].filter(w=>w.length>=3);
+  const urg=/\bcoupé|\bcoupée|bless|brûl|brul|saign|accident|urgence|secours|malaise|fracture/.test(q.toLowerCase());
   if(!toks.length)return[];
   return INDEX.map(o=>{let s=0;
     toks.forEach(w=>{
@@ -120,7 +146,7 @@ function search(q){
       else if(o.words.has(w))s+=2;
       else if(w.length>=5&&[...o.words].some(x=>x.length>=5&&(x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5)))))s+=1;
       if(o.tw.has(w))s+=2});
-    return{p:o.p,s}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s||(b.p.cat==='Sécurité')-(a.p.cat==='Sécurité')).slice(0,4);
+    return{p:o.p,s:s+(urg&&o.p.id==="accident"?12:0)}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s||(b.p.cat==='Sécurité')-(a.p.cat==='Sécurité')).slice(0,4);
 }
 function libButton(p){const b=el("button");b.appendChild(el("span","tag",p.cat));const t=el("div",null,p.title);t.style.fontWeight="600";b.appendChild(t);b.appendChild(el("div","muted",p.desc));b.onclick=()=>start(p);return b}
 function find(){const r=search($("q").value);const box=$("found");box.textContent="";
@@ -210,8 +236,105 @@ function validate(p){const r=[];const ids=new Set(p.nodes.map(n=>n.id));
 $("check").onclick=()=>{USER=buildProc();$("bOut").hidden=false;$("bTitle").textContent=USER.title;renderFlow(USER,$("bFlow"),false);
   const ul=$("checks");ul.textContent="";let err=false;
   validate(USER).forEach(c=>{const li=el("li",c[0]?"ok":(c[2]?"warnc":"bad"),(c[0]?"✓ ":c[2]?"⚠ ":"✗ ")+c[1]);if(!c[0]&&!c[2])err=true;ul.appendChild(li)});
-  $("useIt").disabled=err;$("bOut").scrollIntoView({behavior:"smooth",block:"start"})};
+  $("useIt").disabled=err;$("btnExp").disabled=err;$("bOut").scrollIntoView({behavior:"smooth",block:"start"})};
 $("useIt").onclick=()=>{if(USER)start(USER)};
+// ---------- Export : cartouche, logigramme, tableau d’accompagnement ----------
+let EXP=null,LOGO=null;
+const PW=1240,PH=1754,PM=60,CH=190,TOP=PM+CH+40,BOT=PH-PM-30;
+const FONT='Arial, "Segoe UI", Roboto, sans-serif';
+const NAVY="#0B2545",AMB="#D9822B",STEEL="#8DA9C4",GREY="#5C6F8A",LNE="#D5DDE8",LGT="#F2F5F9";
+const num=(p,id)=>idx(p,id)+1;
+function defRows(p){return p.nodes.map((n,i)=>{const o=outs(p,n.id);let obs="";
+  if(n.type==="dec")obs=o.map(e=>(e.label||"")+" → n°"+num(p,e.to)).join(" · ");
+  else if(o.length===1&&idx(p,o[0].to)!==i+1)obs="→ n°"+num(p,o[0].to);
+  return{resp:"",doc:n.type==="doc"?n.text:"",obs}})}
+function openExport(p){EXP={p,rows:defRows(p)};if(!$("eDate").value)$("eDate").value=new Date().toISOString().slice(0,10);
+  $("exp").hidden=false;$("expFor").textContent="Logigramme : "+p.title;$("expPrev").textContent="";$("expMsg").textContent="";renderXRows();
+  $("exp").scrollIntoView({behavior:"smooth",block:"start"})}
+function renderXRows(){const box=$("expRows");box.textContent="";
+  EXP.p.nodes.forEach((n,i)=>{const r=EXP.rows[i];const d=el("div","xrow");const h=el("div","xs");h.appendChild(el("b",null,(i+1)+". "));h.appendChild(document.createTextNode(n.text));d.appendChild(h);
+    const g=el("div","xg");[["resp","Responsable"],["doc","Document / enregistrement"],["obs","Observations"]].forEach(k=>{const inp=el("input");inp.placeholder=k[1];inp.value=r[k[0]];inp.oninput=()=>{r[k[0]]=inp.value};g.appendChild(inp)});
+    d.appendChild(g);box.appendChild(d)})}
+$("btnExpG").onclick=()=>{if(P)openExport(P)};
+$("btnExp").onclick=()=>{if(USER)openExport(USER)};
+$("eLogo").onchange=()=>{const f=$("eLogo").files[0];if(!f)return;
+  if(f.size>6e6){$("expMsg").textContent="Logo trop lourd (6 Mo maximum).";return}
+  const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{LOGO=im;$("logoPrev").src=rd.result;$("logoPrev").hidden=false;$("logoDel").hidden=false};im.onerror=()=>{$("expMsg").textContent="Image illisible."};im.src=rd.result};rd.readAsDataURL(f)};
+$("logoDel").onclick=()=>{LOGO=null;$("eLogo").value="";$("logoPrev").hidden=true;$("logoDel").hidden=true};
+
+function mk(){const c=document.createElement("canvas");c.width=PW;c.height=PH;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,PW,PH);return{c,x}}
+function wrapT(x,t,maxW){const out=[];String(t).split("\n").forEach(par=>{let cur="";par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=cur?cur+" "+w:w;if(x.measureText(tt).width>maxW&&cur){out.push(cur);cur=w}else cur=tt});out.push(cur)});return out.length?out:[""]}
+function fitText(x,t,px,py,maxW,size,bold){let s=size;do{x.font=(bold?"bold ":"")+s+"px "+FONT;s--}while(x.measureText(t).width>maxW&&s>11);x.fillText(t,px,py)}
+const fmtDate=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split("-").reverse().join("/"):(v||"");
+function metrics(x,n){const dec=n.type==="dec",ref=n.type==="ref";x.font=(n.type==="proc"||n.type==="doc"?"":"bold ")+"22px "+FONT;
+  const lines=wrapT(x,n.text,dec?300:ref?250:360);const lh=28;
+  let w=420,h=Math.max(66,lines.length*lh+30);
+  if(dec){w=520;h=Math.max(120,lines.length*lh+90)}else if(ref){w=340;h=Math.max(84,lines.length*lh+44)}else if(n.type==="term")h=Math.max(60,lines.length*lh+24);
+  return{lines,w,h,lh}}
+function chipsOf(p,i){return outs(p,p.nodes[i].id).filter(e=>e.label||idx(p,e.to)!==i+1).map(e=>{const nx=idx(p,e.to)===i+1,t=byId(p,e.to);return(e.label?e.label+" : ":"")+(nx?"étape suivante":"→ n°"+(idx(p,e.to)+1)+" "+short(t?t.text:e.to))})}
+function arrow(x,y1,y2){x.strokeStyle=GREY;x.fillStyle=GREY;x.lineWidth=2.5;x.beginPath();x.moveTo(0,y1);x.lineTo(0,y2-8);x.stroke();x.beginPath();x.moveTo(0,y2);x.lineTo(-8,y2-14);x.lineTo(8,y2-14);x.closePath();x.fill()}
+function drawNode(x,n,m,top,k){const w=m.w,h=m.h,cy=top+h/2;x.lineWidth=2.5;x.strokeStyle=NAVY;
+  x.beginPath();
+  if(n.type==="term"){const r=h/2;x.moveTo(-w/2+r,top);x.lineTo(w/2-r,top);x.arc(w/2-r,cy,r,-Math.PI/2,Math.PI/2);x.lineTo(-w/2+r,top+h);x.arc(-w/2+r,cy,r,Math.PI/2,Math.PI*1.5);x.closePath();x.fillStyle=NAVY}
+  else if(n.type==="dec"){x.moveTo(-w/2,cy);x.lineTo(0,top);x.lineTo(w/2,cy);x.lineTo(0,top+h);x.closePath();x.fillStyle=AMB;x.strokeStyle=AMB}
+  else if(n.type==="ref"){x.ellipse(0,cy,w/2,h/2,0,0,Math.PI*2);x.fillStyle=STEEL;x.strokeStyle=NAVY;x.setLineDash([10,6])}
+  else if(n.type==="doc"){x.moveTo(-w/2,top);x.lineTo(w/2,top);x.lineTo(w/2,top+h-14);x.bezierCurveTo(w/4,top+h-34,-w/4,top+h+6,-w/2,top+h-14);x.closePath();x.fillStyle="#fff"}
+  else{x.rect(-w/2,top,w,h);x.fillStyle="#fff"}
+  x.fill();x.stroke();x.setLineDash([]);
+  x.fillStyle=n.type==="term"?"#fff":NAVY;x.textAlign="center";x.font=(n.type==="proc"||n.type==="doc"?"":"bold ")+"22px "+FONT;
+  const ty=cy-(m.lines.length-1)*m.lh/2+8-(n.type==="doc"?7:0);m.lines.forEach((l,j)=>x.fillText(l,0,ty+j*m.lh));
+  const bx=-w/2-30;x.beginPath();x.arc(bx,cy,17,0,Math.PI*2);x.fillStyle="#fff";x.fill();x.lineWidth=2;x.strokeStyle=NAVY;x.stroke();x.fillStyle=NAVY;x.font="bold 17px "+FONT;x.fillText(String(k),bx,cy+6);x.textAlign="left"}
+function flowPages(p,pages){
+  const tmp=mk().x;const items=p.nodes.map((n,i)=>{const m=metrics(tmp,n),ch=chipsOf(p,i);const chH=ch.length?ch.length*24+10:0;return{i,n,m,ch,chH,tot:m.h+chH+34}});
+  const H=items.reduce((a,b)=>a+b.tot,0)-34,avail=BOT-TOP;const s1=avail/H;let chunks,sc;
+  if(s1>=0.72){chunks=[items];sc=Math.min(1,s1)}else{sc=0.9;chunks=[];let cur=[],acc=0;items.forEach(it=>{if(cur.length&&(acc+it.tot-34)*sc>avail){chunks.push(cur);cur=[];acc=0}cur.push(it);acc+=it.tot});if(cur.length)chunks.push(cur)}
+  chunks.forEach((ch,ci)=>{const pg=mk(),x=pg.x;x.save();x.translate(PW/2+25,TOP);x.scale(sc,sc);let y=0;
+    ch.forEach((it,k)=>{drawNode(x,it.n,it.m,y,it.i+1);let yy=y+it.m.h;
+      if(it.ch.length){x.fillStyle=GREY;x.font="italic 18px "+FONT;x.textAlign="center";it.ch.forEach((t,j)=>x.fillText(t,0,yy+22+j*24));x.textAlign="left";yy+=it.chH}
+      const hasNext=outs(p,it.n.id).some(e=>idx(p,e.to)===it.i+1);
+      if(hasNext&&k<ch.length-1)arrow(x,yy+2,yy+32);
+      else if(hasNext&&ci<chunks.length-1){x.fillStyle=GREY;x.font="italic 18px "+FONT;x.textAlign="center";x.fillText("suite page suivante",0,yy+28);x.textAlign="left"}
+      y+=it.tot});
+    x.restore();pages.push(pg)})}
+function tablePages(p,rows,pages){const cols=[["N°",60],["Étape",400],["Responsable",220],["Document / enregistrement",240],["Observations",200]];
+  let pg=mk(),x=pg.x,y=TOP;const lh=25,pad=10;
+  const head=()=>{x.fillStyle=NAVY;x.fillRect(PM,y,PW-2*PM,52);let cx=PM;x.fillStyle="#fff";x.font="bold 18px "+FONT;cols.forEach(c=>{const l=wrapT(x,c[0],c[1]-16);l.forEach((t,j)=>x.fillText(t,cx+10,y+(l.length>1?22:32)+j*20));cx+=c[1]});y+=52};
+  head();
+  p.nodes.forEach((n,i)=>{x.font="19px "+FONT;const cells=[String(i+1),n.text,rows[i].resp,rows[i].doc,rows[i].obs];const lines=cells.map((t,k)=>wrapT(x,t,cols[k][1]-20));const h=Math.max(...lines.map(l=>l.length))*lh+2*pad;
+    if(y+h>BOT){pages.push(pg);pg=mk();x=pg.x;y=TOP;head()}
+    x.fillStyle=i%2?LGT:"#fff";x.fillRect(PM,y,PW-2*PM,h);x.strokeStyle=LNE;x.lineWidth=1.5;x.strokeRect(PM,y,PW-2*PM,h);
+    let cx=PM;x.fillStyle=NAVY;lines.forEach((l,k)=>{x.font=(k===0?"bold ":"")+"19px "+FONT;l.forEach((t,j)=>x.fillText(t,cx+10,y+pad+19+j*lh));cx+=cols[k][1];if(k<cols.length-1){x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y+h);x.stroke()}});
+    y+=h});
+  pages.push(pg)}
+function drawCart(x,pi,N){const X=PM,Y=PM,W=PW-2*PM,lw=LOGO?210:0,rw=400;x.lineWidth=3;x.strokeStyle=NAVY;x.strokeRect(X,Y,W,CH);
+  if(LOGO){x.beginPath();x.moveTo(X+lw,Y);x.lineTo(X+lw,Y+CH);x.stroke();const pad=16,mw=lw-2*pad,mh=CH-2*pad,r=Math.min(mw/LOGO.width,mh/LOGO.height),iw=LOGO.width*r,ih=LOGO.height*r;x.drawImage(LOGO,X+pad+(mw-iw)/2,Y+pad+(mh-ih)/2,iw,ih)}
+  x.beginPath();x.moveTo(X+W-rw,Y);x.lineTo(X+W-rw,Y+CH);x.stroke();
+  [["Établissement",$("eEtab").value],["Acteur",$("eActeur").value],["Date",fmtDate($("eDate").value)]].forEach((r,k)=>{const ry=Y+k*(CH/3);if(k){x.lineWidth=1.5;x.beginPath();x.moveTo(X+W-rw,ry);x.lineTo(X+W,ry);x.stroke()}
+    x.fillStyle=GREY;x.font="14px "+FONT;x.fillText(r[0].toUpperCase(),X+W-rw+16,ry+22);x.fillStyle=NAVY;fitText(x,r[1]||"—",X+W-rw+16,ry+52,rw-32,21,true)});
+  const tx=X+lw+24,tw=W-lw-rw-48;x.fillStyle=AMB;x.fillRect(tx,Y+26,70,5);x.fillStyle=GREY;x.font="bold 15px "+FONT;x.fillText("LOGIGRAMME",tx,Y+58);
+  x.fillStyle=NAVY;x.font="bold 30px "+FONT;wrapT(x,EXP.p.title,tw).slice(0,2).forEach((l,k)=>x.fillText(l,tx,Y+100+k*36));
+  x.fillStyle=GREY;x.font="15px "+FONT;x.fillText("Page "+(pi+1)+" / "+N,tx,Y+CH-14)}
+function buildPages(){if(!EXP)throw new Error("rien à exporter");const pages=[];flowPages(EXP.p,pages);tablePages(EXP.p,EXP.rows,pages);
+  pages.forEach((pg,i)=>{drawCart(pg.x,i,pages.length);pg.x.fillStyle=GREY;pg.x.font="14px "+FONT;pg.x.fillText("Généré avec ProtoGuide · logigramme d’aide à la décision",PM,PH-26);pg.x.textAlign="right";pg.x.fillText("Page "+(i+1)+" / "+pages.length,PW-PM,PH-26);pg.x.textAlign="left"});
+  return pages}
+function saveBlob(b,name){const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000)}
+function makePDF(pages){const enc=new TextEncoder(),chunks=[],offs=[];let pos=0;
+  const add=b=>{const u=typeof b==="string"?enc.encode(b):b;chunks.push(u);pos+=u.length};
+  const obj=(n,body)=>{offs[n]=pos;add(n+" 0 obj\n"+body+"\nendobj\n")};
+  add("%PDF-1.4\n");const N=pages.length,kids=[];for(let i=0;i<N;i++)kids.push((3+i*3)+" 0 R");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+N+" >>");
+  pages.forEach((pg,i)=>{const b=3+i*3,bin=atob(pg.c.toDataURL("image/jpeg",0.92).split(",")[1]),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
+    obj(b,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+(b+2)+" 0 R >> >> /Contents "+(b+1)+" 0 R >>");
+    const cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";obj(b+1,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+    offs[b+2]=pos;add((b+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+PW+" /Height "+PH+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");add(jpg);add("\nendstream\nendobj\n")});
+  const total=3+N*3,xr=pos;let xt="xref\n0 "+total+"\n0000000000 65535 f \n";for(let n=1;n<total;n++)xt+=String(offs[n]).padStart(10,"0")+" 00000 n \n";
+  add(xt+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(chunks,{type:"application/pdf"})}
+const fname=()=>(EXP.p.title||"logigramme").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"logigramme";
+$("btnPrev").onclick=()=>{try{const pg=buildPages(),box=$("expPrev");box.textContent="";pg.forEach(p=>box.appendChild(p.c));$("expMsg").textContent=pg.length+" page(s) A4 portrait."}catch(e){$("expMsg").textContent="Aperçu impossible : "+e.message}};
+$("btnPng").onclick=()=>{try{const pg=buildPages(),c=document.createElement("canvas");c.width=PW;c.height=PH*pg.length;const x=c.getContext("2d");pg.forEach((p,i)=>x.drawImage(p.c,0,i*PH));
+  c.toBlob(b=>{if(!b){$("expMsg").textContent="Export impossible sur ce navigateur.";return}saveBlob(b,fname()+".png");$("expMsg").textContent="Image téléchargée ("+pg.length+" page(s) dans une seule image)."},"image/png")}catch(e){$("expMsg").textContent="Export impossible : "+e.message}};
+$("btnPdf").onclick=()=>{try{const pg=buildPages();saveBlob(makePDF(pg),fname()+".pdf");$("expMsg").textContent="PDF téléchargé ("+pg.length+" page(s) A4)."}catch(e){$("expMsg").textContent="Export impossible : "+e.message}};
+
 </script>
 </body>
 </html>
